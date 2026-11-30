@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
  - Added `PlantUmlGraph.Format()` to export a state machine as a PlantUML state diagram, with optional `PlantUmlGraphDirection`. Added the virtual `GraphStyleBase.GetSuffix()` method, which lets a graph style write closing text after the graph
 ### Fixed
  - Documented when `State` is updated during a transition and that transitions are not rolled back when an action throws. Entry and exit actions should be kept lightweight and should not throw (thanks to Remi Testa for highlighting this).
+ - Graph exports (DOT, Mermaid and PlantUML) no longer merge a `PermitDynamic()` decision node with a state that has the same name (for example, a state named `Decision1`). Decision node names now skip any name already used by a state
 
 ## 5.21.0 - 2026.11.21
 ### Added

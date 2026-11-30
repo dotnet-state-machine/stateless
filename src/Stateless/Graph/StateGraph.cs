@@ -15,6 +15,7 @@ namespace Stateless.Graph
     public class StateGraph
     {
         private StateInfo initialState;
+        private int _lastDecisionNumber;
 
         /// <summary>
         /// List of all states in the graph, indexed by the string representation of the underlying State object.
@@ -171,7 +172,7 @@ namespace Stateless.Graph
                 }
                 foreach (var dyno in stateInfo.DynamicTransitions)
                 {
-                    Decision decide = new Decision(dyno.DestinationStateSelectorDescription, Decisions.Count + 1);
+                    Decision decide = new Decision(dyno.DestinationStateSelectorDescription, GetNextDecisionNumber());
                     Decisions.Add(decide);
                     FixedTransition trans = new FixedTransition(fromState, decide, dyno.Trigger,
                         dyno.GuardConditionsMethodDescriptions);
@@ -203,6 +204,21 @@ namespace Stateless.Graph
             }
         }
 
+
+        /// <summary>
+        /// Returns the number for the next decision node. Numbers whose node name ("Decision" + number)
+        /// is already used by a state are skipped, so that a decision node is never confused with a state.
+        /// </summary>
+        int GetNextDecisionNumber()
+        {
+            do
+            {
+                _lastDecisionNumber++;
+            }
+            while (States.ContainsKey("Decision" + _lastDecisionNumber.ToString()));
+
+            return _lastDecisionNumber;
+        }
 
         /// <summary>
         /// Add states to the graph that are neither superstates, nor substates of a superstate.

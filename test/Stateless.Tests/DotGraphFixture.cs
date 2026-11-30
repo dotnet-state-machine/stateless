@@ -280,6 +280,32 @@ namespace Stateless.Tests
         }
 
         [Fact]
+        public void DecisionNodeDoesNotCollideWithStateName()
+        {
+            string suffix = Environment.NewLine
+                + $" init [label=\"\", shape=point];" + Environment.NewLine
+                + $" init -> \"Decision1\"[style = \"solid\"]" + Environment.NewLine
+                + "}";
+
+            var expected = Prefix(Style.UML)
+                + Box(Style.UML, "Decision1")
+                + Decision(Style.UML, "Decision2", "Function")
+                + Line("Decision1", "Decision2", "Go") + suffix;
+
+            var sm = new StateMachine<string, string>("Decision1");
+            sm.Configure("Decision1")
+                .PermitDynamic("Go", () => "Other");
+
+            string dotGraph = UmlDotGraph.Format(sm.GetInfo());
+
+#if WRITE_DOTS_TO_FOLDER
+            System.IO.File.WriteAllText(DestinationFolder + "DecisionNodeDoesNotCollideWithStateName.dot", dotGraph);
+#endif
+
+            Assert.Equal(expected, dotGraph);
+        }
+
+        [Fact]
         public void DestinationStateIsDynamicAsync()
         {
             var expected = Prefix(Style.UML)
