@@ -584,6 +584,8 @@ namespace Stateless.Tests
         [Theory]
         [InlineData("state", "state_1")]
         [InlineData("note", "note_1")]
+        [InlineData("restore", "restore_1")]
+        [InlineData("Restore", "Restore_1")]
         [InlineData("1st", "_1st")]
         [InlineData("\"quoted\"", "quoted")]
         [InlineData("---", "StateAlias")]
@@ -598,6 +600,34 @@ namespace Stateless.Tests
             sm.Configure(stateName);
 
             var result = Graph.PlantUmlGraph.Format(sm.GetInfo());
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public void RestoreStateIsAliasedInTransitionsAndActions()
+        {
+            // PlantUML reads any line starting with "restore " as a restore command, which would
+            // otherwise swallow the transition and entry action lines for a state named "restore".
+            var expected = Uml(
+                "state A",
+                "state \"restore\" as restore_1",
+                "restore_1 : entry / Restored",
+                "A --> restore_1 : Go",
+                "restore_1 --> A : Back",
+                "[*] --> A");
+
+            var sm = new StateMachine<string, string>("A");
+
+            sm.Configure("A")
+                .Permit("Go", "restore");
+            sm.Configure("restore")
+                .OnEntry(() => { }, "Restored")
+                .Permit("Back", "A");
+
+            var result = Graph.PlantUmlGraph.Format(sm.GetInfo());
+
+            WriteToFile(nameof(RestoreStateIsAliasedInTransitionsAndActions), result);
 
             Assert.Equal(expected, result);
         }
