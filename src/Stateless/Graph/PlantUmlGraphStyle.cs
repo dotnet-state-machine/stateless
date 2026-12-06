@@ -28,6 +28,7 @@ namespace Stateless.Graph
             "legend",
             "note",
             "remove",
+            "restore",
             "right",
             "scale",
             "show",

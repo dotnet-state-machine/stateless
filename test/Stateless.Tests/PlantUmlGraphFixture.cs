@@ -534,9 +534,58 @@ namespace Stateless.Tests
             Assert.Equal(expected, result);
         }
 
+        [Fact]
+        public void DecisionNodeDoesNotCollideWithStateName()
+        {
+            var expected = Uml(
+                "state Decision1",
+                "state Decision2 <<choice>>",
+                "Decision1 --> Decision2 : Go",
+                "[*] --> Decision1");
+
+            var sm = new StateMachine<string, string>("Decision1");
+
+            sm.Configure("Decision1")
+                .PermitDynamic("Go", () => "Other");
+
+            var result = Graph.PlantUmlGraph.Format(sm.GetInfo());
+
+            WriteToFile(nameof(DecisionNodeDoesNotCollideWithStateName), result);
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public void DecisionNodesSkipAllNamesUsedByStates()
+        {
+            var expected = Uml(
+                "state Decision1",
+                "state Decision3",
+                "state Decision2 <<choice>>",
+                "state Decision4 <<choice>>",
+                "Decision1 --> Decision2 : Go",
+                "Decision3 --> Decision4 : Go",
+                "[*] --> Decision1");
+
+            var sm = new StateMachine<string, string>("Decision1");
+
+            sm.Configure("Decision1")
+                .PermitDynamic("Go", () => "Decision3");
+            sm.Configure("Decision3")
+                .PermitDynamic("Go", () => "Decision1");
+
+            var result = Graph.PlantUmlGraph.Format(sm.GetInfo());
+
+            WriteToFile(nameof(DecisionNodesSkipAllNamesUsedByStates), result);
+
+            Assert.Equal(expected, result);
+        }
+
         [Theory]
         [InlineData("state", "state_1")]
         [InlineData("note", "note_1")]
+        [InlineData("restore", "restore_1")]
+        [InlineData("Restore", "Restore_1")]
         [InlineData("1st", "_1st")]
         [InlineData("\"quoted\"", "quoted")]
         [InlineData("---", "StateAlias")]
@@ -551,6 +600,34 @@ namespace Stateless.Tests
             sm.Configure(stateName);
 
             var result = Graph.PlantUmlGraph.Format(sm.GetInfo());
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public void RestoreStateIsAliasedInTransitionsAndActions()
+        {
+            // PlantUML reads any line starting with "restore " as a restore command, which would
+            // otherwise swallow the transition and entry action lines for a state named "restore".
+            var expected = Uml(
+                "state A",
+                "state \"restore\" as restore_1",
+                "restore_1 : entry / Restored",
+                "A --> restore_1 : Go",
+                "restore_1 --> A : Back",
+                "[*] --> A");
+
+            var sm = new StateMachine<string, string>("A");
+
+            sm.Configure("A")
+                .Permit("Go", "restore");
+            sm.Configure("restore")
+                .OnEntry(() => { }, "Restored")
+                .Permit("Back", "A");
+
+            var result = Graph.PlantUmlGraph.Format(sm.GetInfo());
+
+            WriteToFile(nameof(RestoreStateIsAliasedInTransitionsAndActions), result);
 
             Assert.Equal(expected, result);
         }

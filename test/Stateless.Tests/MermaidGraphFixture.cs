@@ -235,6 +235,27 @@ namespace Stateless.Tests
         }
 
         [Fact]
+        public void DecisionNodeDoesNotCollideWithStateName()
+        {
+            var expected = new StringBuilder()
+                .AppendLine("stateDiagram-v2")
+                .AppendLine("	state Decision2 <<choice>>")
+                .AppendLine("	Decision1 --> Decision2 : Go")
+                .AppendLine("[*] --> Decision1")
+                .ToString().TrimEnd();
+
+            var sm = new StateMachine<string, string>("Decision1");
+            sm.Configure("Decision1")
+                .PermitDynamic("Go", () => "Other");
+
+            var result = Graph.MermaidGraph.Format(sm.GetInfo());
+
+            WriteToFile(nameof(DecisionNodeDoesNotCollideWithStateName), result);
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
         public void DestinationStateIsCalculatedBasedOnTriggerParameters()
         {
             var expected = new StringBuilder()
