@@ -206,6 +206,26 @@ digraph {
 This can then be rendered by tools that support the DOT graph language, such as the [dot command line tool](http://www.graphviz.org/doc/info/command.html) from [graphviz.org](http://www.graphviz.org) or [viz.js](https://github.com/mdaines/viz.js). See http://www.webgraphviz.com for instant gratification.
 Command line example: `dot -T pdf -o phoneCall.pdf phoneCall.dot` to generate a PDF file.
 
+### Build from a Mermaid diagram
+
+A state machine can also be built from a Mermaid `stateDiagram-v2` definition, so the diagram can serve as the source of the configuration:
+
+```csharp
+var machine = MermaidParser.Parse(@"
+stateDiagram-v2
+    [*] --> OffHook
+    OffHook --> Ringing : CallDialled
+    Ringing --> Connected : CallConnected
+");
+
+// Convert names to enum values when needed:
+var typed = MermaidParser.Parse(text,
+    s => (State)Enum.Parse(typeof(State), s),
+    s => (Trigger)Enum.Parse(typeof(Trigger), s));
+```
+
+Supported: transitions with a trigger label, self-transitions (reentry), `[*] --> State` as the initial state, composite states (`state Name { ... }` with their own `[*]`), state aliases, comments (`%%`) and `direction`. Guards and other Mermaid syntax (choice, fork/join, notes) are not supported; add guards in code after parsing. Unsupported syntax throws a `FormatException` with the line number.
+
 ### Async triggers
 
 On platforms that provide `Task<T>`, the `StateMachine` supports `async` entry/exit actions and so-on:
