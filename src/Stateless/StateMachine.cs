@@ -156,6 +156,11 @@ namespace Stateless
         }
 
         /// <summary>
+        /// Generates a Markdown table listing the transitions of this machine (one row per transition).
+        /// </summary>
+        public string ToMarkdownTable() => Graph.MarkdownTable.Format(GetInfo());
+
+        /// <summary>
         /// Provides an info object which exposes the states, transitions, and actions of this machine.
         /// </summary>
         public StateMachineInfo GetInfo()
