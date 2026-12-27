@@ -1029,6 +1029,36 @@ namespace Stateless.Tests
 
 
         [Fact]
+        public void InitialTransitionTarget_Is_Exposed_For_Each_Level_Of_Nesting()
+        {
+            var sm = new StateMachine<State, Trigger>(State.A);
+
+            sm.Configure(State.A).Permit(Trigger.X, State.B);
+            sm.Configure(State.B).InitialTransition(State.C);
+            sm.Configure(State.C).SubstateOf(State.B).InitialTransition(State.D);
+            sm.Configure(State.D).SubstateOf(State.C);
+
+            var states = sm.GetInfo().States.ToDictionary(s => (State)s.UnderlyingState);
+
+            Assert.Null(states[State.A].InitialTransitionTarget);
+            Assert.Same(states[State.C], states[State.B].InitialTransitionTarget);
+            Assert.Same(states[State.D], states[State.C].InitialTransitionTarget);
+            Assert.Null(states[State.D].InitialTransitionTarget);
+        }
+
+        [Fact]
+        public void InitialTransitionTarget_Is_Exposed_When_Target_Is_Not_Configured()
+        {
+            var sm = new StateMachine<State, Trigger>(State.A);
+
+            sm.Configure(State.A).InitialTransition(State.B);
+
+            var states = sm.GetInfo().States.ToDictionary(s => (State)s.UnderlyingState);
+
+            Assert.Same(states[State.B], states[State.A].InitialTransitionTarget);
+        }
+
+        [Fact]
         public void InvocationInfo_Description_Property_When_Method_Name_Is_Null_Returns_String_Literal_Null()
         {
             var invocationInfo = new InvocationInfo(null, null, InvocationInfo.Timing.Synchronous);
