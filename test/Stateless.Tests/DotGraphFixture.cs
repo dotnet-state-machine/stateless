@@ -730,6 +730,46 @@ namespace Stateless.Tests
             Assert.Equal(expected, dotGraph);
         }
 
+        [Fact]
+        public void UmlWithInitialTransitions()
+        {
+            var expected = Prefix(Style.UML)
+                + Subgraph(Style.UML, "B", "B", Box(Style.UML, "C") + InitialTransition("B", "C"))
+                + Subgraph(Style.UML, "C", "C", Box(Style.UML, "D \\\"1\\\"") + InitialTransition("C", "D \\\"1\\\""))
+                + Box(Style.UML, "A")
+                + Line("A", "B", "X")
+                + suffix;
+
+            var sm = new StateMachine<string, Trigger>("A");
+
+            sm.Configure("A").Permit(Trigger.X, "B");
+            sm.Configure("B").InitialTransition("C");
+            sm.Configure("C").SubstateOf("B").InitialTransition("D \"1\"");
+            sm.Configure("D \"1\"").SubstateOf("C");
+
+            Assert.Equal(expected, UmlDotGraph.Format(sm.GetInfo()));
+
+            string InitialTransition(string from, string to) =>
+                $"\"init {from}\" [label=\"\", shape=point];{Environment.NewLine}"
+                + $"\"init {from}\" -> \"{to}\" [style=\"solid\"];{Environment.NewLine}";
+        }
+
+        [Fact]
+        public void UmlOmitsInitialTransitionWhenTargetIsNotASubstate()
+        {
+            var expected = Prefix(Style.UML)
+                + Subgraph(Style.UML, "B", "B", Box(Style.UML, "C"))
+                + Box(Style.UML, "A")
+                + suffix;
+
+            var sm = new StateMachine<State, Trigger>(State.A);
+
+            sm.Configure(State.B).InitialTransition(State.A);
+            sm.Configure(State.C).SubstateOf(State.B);
+
+            Assert.Equal(expected, UmlDotGraph.Format(sm.GetInfo()));
+        }
+
         private void TestEntryAction() { }
         private void TestEntryActionString(string val) { }
         private State DestinationSelector() { return State.A; }

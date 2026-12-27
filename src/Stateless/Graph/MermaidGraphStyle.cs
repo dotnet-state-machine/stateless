@@ -58,6 +58,9 @@ namespace Stateless.Graph
                 sb.AppendLine($"\t\t{GetSanitizedStateName(subState.StateName)}");
             }
 
+            if (stateInfo.InitialTransitionTarget != null)
+                sb.AppendLine($"\t\t[*] --> {GetSanitizedStateName(stateInfo.InitialTransitionTarget.StateName)}");
+
             sb.Append("\t}");
 
             return sb.ToString();

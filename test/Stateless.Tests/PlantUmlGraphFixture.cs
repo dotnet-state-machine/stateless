@@ -409,6 +409,35 @@ namespace Stateless.Tests
         }
 
         [Fact]
+        public void WithInitialTransitions()
+        {
+            var expected = Uml(
+                "state B {",
+                "\tstate C {",
+                "\t\tstate \"State D\" as StateD",
+                "\t\t[*] --> StateD",
+                "\t}",
+                "\t[*] --> C",
+                "}",
+                "state A",
+                "A --> B : X",
+                "[*] --> A");
+
+            var sm = new StateMachine<string, Trigger>("A");
+
+            sm.Configure("A").Permit(Trigger.X, "B");
+            sm.Configure("B").InitialTransition("C");
+            sm.Configure("C").SubstateOf("B").InitialTransition("State D");
+            sm.Configure("State D").SubstateOf("C");
+
+            var result = Graph.PlantUmlGraph.Format(sm.GetInfo());
+
+            WriteToFile(nameof(WithInitialTransitions), result);
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
         public void SpacedWithSubstate()
         {
             string StateA = "State A";

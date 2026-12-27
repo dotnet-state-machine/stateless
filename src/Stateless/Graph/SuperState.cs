@@ -12,6 +12,9 @@ namespace Stateless.Graph
         /// </summary>
         public List<State> SubStates { get; } = new List<State>();
 
+        /// <summary>Substate that is entered automatically with this state, or null if there is no initial transition.</summary>
+        public State InitialTransitionTarget { get; internal set; }
+
         /// <summary>
         /// Constructs a new instance of SuperState.
         /// </summary>

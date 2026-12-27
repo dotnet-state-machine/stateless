@@ -169,6 +169,12 @@ namespace Stateless.Graph
                     AppendState(sb, subState, indent + Indent);
                 }
 
+                if (superState.InitialTransitionTarget != null)
+                {
+                    sb.AppendLine();
+                    sb.Append($"{indent}{Indent}[*] --> {GetStateId(superState.InitialTransitionTarget.StateName)}");
+                }
+
                 sb.AppendLine();
                 sb.Append(indent);
                 sb.Append("}");

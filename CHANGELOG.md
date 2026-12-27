@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## Unreleased
 ### Added
  - Added `PlantUmlGraph.Format()` to export a state machine as a PlantUML state diagram, with optional `PlantUmlGraphDirection`. Added the virtual `GraphStyleBase.GetSuffix()` method, which lets a graph style write closing text after the graph
+ - Added `StateInfo.InitialTransitionTarget`, which exposes the substate configured with `InitialTransition` [#630]
+ - DOT, Mermaid and PlantUML graphs now show the initial transition of each superstate [#630]
 ### Fixed
  - Documented when `State` is updated during a transition and that transitions are not rolled back when an action throws. Entry and exit actions should be kept lightweight and should not throw (thanks to Remi Testa for highlighting this).
 
@@ -304,6 +306,7 @@ Version 5.10.0 is now listed as the newest, since it has the highest version num
 [#644]: https://github.com/dotnet-state-machine/stateless/pull/644
 [#636]: https://github.com/dotnet-state-machine/stateless/issues/636
 [#634]: https://github.com/dotnet-state-machine/stateless/issues/634
+[#630]: https://github.com/dotnet-state-machine/stateless/issues/630
 [#631]: https://github.com/dotnet-state-machine/stateless/pull/631
 [#626]: https://github.com/dotnet-state-machine/stateless/pull/626
 [#625]: https://github.com/dotnet-state-machine/stateless/pull/625

@@ -45,6 +45,10 @@ namespace Stateless.Reflection
             if (stateRepresentation.Superstate != null)
                 superstate = lookupState(stateRepresentation.Superstate.UnderlyingState);
 
+            StateInfo initialTransitionTarget = null;
+            if (stateRepresentation.HasInitialTransition)
+                initialTransitionTarget = lookupState(stateRepresentation.InitialTransitionTarget);
+
             var fixedTransitions = new List<FixedTransitionInfo>();
             var dynamicTransitions = new List<DynamicTransitionInfo>();
 
@@ -94,7 +98,7 @@ namespace Stateless.Reflection
                 }
             }
 
-            info.AddRelationships(superstate, substates, fixedTransitions, dynamicTransitions);
+            info.AddRelationships(superstate, substates, initialTransitionTarget, fixedTransitions, dynamicTransitions);
         }
 
         private StateInfo(
@@ -116,11 +120,13 @@ namespace Stateless.Reflection
         private void AddRelationships(
             StateInfo superstate,
             IEnumerable<StateInfo> substates,
+            StateInfo initialTransitionTarget,
             IEnumerable<FixedTransitionInfo> transitions,
             IEnumerable<DynamicTransitionInfo> dynamicTransitions)
         {
             Superstate = superstate;
             Substates = substates ?? throw new ArgumentNullException(nameof(substates));
+            InitialTransitionTarget = initialTransitionTarget;
             FixedTransitions = transitions ?? throw new ArgumentNullException(nameof(transitions));
             DynamicTransitions = dynamicTransitions ?? throw new ArgumentNullException(nameof(dynamicTransitions));
         }
@@ -139,6 +145,9 @@ namespace Stateless.Reflection
         /// Superstate defined, if any, for this StateResource.
         /// </summary>
         public StateInfo Superstate { get; private set; }
+
+        /// <summary>Substate that is entered automatically with this state (see <c>InitialTransition</c>), or null if there is none.</summary>
+        public StateInfo InitialTransitionTarget { get; private set; }
 
         /// <summary>
         /// Actions that are defined to be executed on state-entry.

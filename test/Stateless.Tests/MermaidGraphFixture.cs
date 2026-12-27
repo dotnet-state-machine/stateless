@@ -396,6 +396,38 @@ namespace Stateless.Tests
         }
 
         [Fact]
+        public void WithInitialTransitions()
+        {
+            var expected = new StringBuilder()
+                .AppendLine("stateDiagram-v2")
+                .AppendLine("	StateD : State D")
+                .AppendLine("	state B {")
+                .AppendLine("		C")
+                .AppendLine("		[*] --> C")
+                .AppendLine("	}")
+                .AppendLine("	state C {")
+                .AppendLine("		StateD")
+                .AppendLine("		[*] --> StateD")
+                .AppendLine("	}")
+                .AppendLine("	A --> B : X")
+                .AppendLine("[*] --> A")
+                .ToString().TrimEnd();
+
+            var sm = new StateMachine<string, Trigger>("A");
+
+            sm.Configure("A").Permit(Trigger.X, "B");
+            sm.Configure("B").InitialTransition("C");
+            sm.Configure("C").SubstateOf("B").InitialTransition("State D");
+            sm.Configure("State D").SubstateOf("C");
+
+            var result = Graph.MermaidGraph.Format(sm.GetInfo());
+
+            WriteToFile(nameof(WithInitialTransitions), result);
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
         public void StateNamesWithSpacesAreAliased()
         {
             var expected = new StringBuilder()

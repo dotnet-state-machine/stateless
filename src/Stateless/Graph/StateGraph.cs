@@ -228,13 +228,13 @@ namespace Stateless.Graph
             {
                 SuperState state = new SuperState(stateInfo);
                 States[stateInfo.UnderlyingState.ToString()] = state;
-                AddSubstates(state, stateInfo.Substates);
+                AddSubstates(state, stateInfo);
             }
         }
 
-        void AddSubstates(SuperState superState, IEnumerable<StateInfo> substates)
+        void AddSubstates(SuperState superState, StateInfo superStateInfo)
         {
-            foreach (var subState in substates)
+            foreach (var subState in superStateInfo.Substates)
             {
                 string underlyingState = subState.UnderlyingState.ToString();
                 if (States.ContainsKey(underlyingState))
@@ -247,7 +247,7 @@ namespace Stateless.Graph
                     States[underlyingState] = sub;
                     superState.SubStates.Add(sub);
                     sub.SuperState = superState;
-                    AddSubstates(sub, subState.Substates);
+                    AddSubstates(sub, subState);
                 }
                 else
                 {
@@ -257,6 +257,10 @@ namespace Stateless.Graph
                     sub.SuperState = superState;
                 }
             }
+
+            // An initial transition is only valid when its target is a direct substate
+            var initialTarget = superStateInfo.InitialTransitionTarget?.UnderlyingState.ToString();
+            superState.InitialTransitionTarget = superState.SubStates.FirstOrDefault(s => s.StateName == initialTarget);
         }
     }
 }
