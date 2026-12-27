@@ -53,6 +53,13 @@ namespace Stateless.Graph
                 sb.Append(FormatOneState(subState));
             }
 
+            if (stateInfo.InitialTransitionTarget != null)
+            {
+                var initialNodeName = $"init {EscapeLabel(stateInfo.NodeName)}";
+                sb.AppendLine($"\"{initialNodeName}\" [label=\"\", shape=point];")
+                    .AppendLine($"\"{initialNodeName}\" -> \"{EscapeLabel(stateInfo.InitialTransitionTarget.NodeName)}\" [style=\"solid\"];");
+            }
+
             sb.AppendLine("}");
 
             return sb.ToString();
